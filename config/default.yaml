@@ -1,0 +1,41 @@
+# Default configuration for MLC-LLM Disaggregated Serving
+#
+# This file contains the default settings for deploying disaggregated
+# prefill-decode serving across multiple GPU engine instances.
+
+# Model configuration
+model:
+  # Path to the compiled MLC-LLM model directory or HuggingFace model ID
+  path: "HF://mlc-ai/Llama-3.1-8B-Instruct-q4f16_1-MLC"
+  # Path to the compiled model library (.so/.dylib)
+  # Set to null for JIT compilation
+  model_lib: null
+
+# Router configuration
+router:
+  host: "127.0.0.1"
+  port: 8000
+  # Routing strategy: "disagg" for disaggregated prefill-decode, "round-robin" for load balancing
+  mode: "disagg"
+  # Balance factor between prefill and decode (0.0 = full disaggregation)
+  pd_balance_factor: 0.0
+
+# Engine endpoint configuration
+# Each endpoint runs on its own set of GPUs
+endpoints:
+  hosts:
+    - "127.0.0.1"  # Prefill engine
+    - "127.0.0.1"  # Decode engine
+  ports:
+    - 8080  # Prefill engine port
+    - 8081  # Decode engine port
+  num_gpus:
+    - 1  # GPUs for prefill engine
+    - 1  # GPUs for decode engine
+
+# Engine settings
+engine:
+  # Whether to enable prefix caching (disable for disaggregated serving)
+  enable_prefix_cache: false
+  # GPU memory utilization fraction
+  gpu_memory_utilization: 0.8
